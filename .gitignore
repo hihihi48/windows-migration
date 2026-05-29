@@ -1,0 +1,33 @@
+# 로그
+*.log
+logs/
+
+# 테스트 백업 산출물
+_mig-test/
+tmp-backup/
+*.bak
+
+# 백업 번들 (실수로 저장소에 들어가지 않도록)
+/manifest.json
+backup-bundle/
+
+# 민감 데이터
+*.key
+*.pem
+id_rsa*
+.ssh/
+*credentials*
+*.secret
+
+# 로컬 전용 설정
+*.local.*
+.claude/settings.local.json
+
+# OS 잡파일
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# 에디터
+.vs/
+*.suo
