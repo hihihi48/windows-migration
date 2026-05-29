@@ -104,7 +104,7 @@ function Backup-Apps {
         )
         $apps = foreach ($k in $uninstallKeys) {
             Get-ItemProperty -Path $k -ErrorAction SilentlyContinue |
-                Where-Object { $_.DisplayName } |
+                Where-Object { $_.PSObject.Properties.Name -contains 'DisplayName' -and -not [string]::IsNullOrWhiteSpace($_.DisplayName) } |
                 Select-Object DisplayName, DisplayVersion, Publisher
         }
         $apps = $apps | Sort-Object DisplayName -Unique
