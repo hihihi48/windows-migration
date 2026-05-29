@@ -4,6 +4,7 @@ logs/
 
 # 테스트 백업 산출물
 _mig-test/
+_mig-sandbox/
 tmp-backup/
 *.bak
 
