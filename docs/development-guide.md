@@ -8,6 +8,17 @@ PowerShell 마이그레이션 도구의 코딩 규칙을 정의한다.
 - 5.1 호환을 위해 7 전용 문법(삼항 연산자 `?:`, null 병합 `??`, `-AsHashtable` 등)은 피한다.
 - 실행: `powershell -ExecutionPolicy Bypass -File .\migrate.ps1`
 
+## 파일 인코딩 (중요)
+
+- 한글이 포함된 모든 코드 파일(`.ps1`, `.psm1`, `.psd1`)은 **UTF-8 BOM**으로 저장한다.
+- Windows PowerShell 5.1은 BOM이 없으면 파일을 시스템 코드페이지로 읽어 한글이 깨지고, 깨진 바이트가 따옴표(`'`)로 오인되면 파싱 자체가 실패한다.
+- 새 파일을 BOM 없이 만들었다면 아래로 변환한다.
+  ```powershell
+  $bom = New-Object System.Text.UTF8Encoding($true)
+  $t = [System.IO.File]::ReadAllText($path, [System.Text.UTF8Encoding]::new($false))
+  [System.IO.File]::WriteAllText($path, $t, $bom)
+  ```
+
 ## 명명 규칙
 
 - 함수는 승인된 동사로 `Verb-Noun` 형태를 쓴다: `Backup-UserFiles`, `Restore-DevEnv`, `ConvertTo-PathToken`.
