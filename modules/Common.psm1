@@ -259,7 +259,7 @@ function Copy-MigrationItem {
         Copy-SingleFile -Source $f.FullName -Destination $destFile -OverwritePolicy $OverwritePolicy
         $copied++
     }
-    Write-Log -Level INFO -Message "폴더 복사: $Source ($copied개 파일)" -Quiet
+    Write-Log -Level INFO -Message "폴더 복사: $Source (${copied}개 파일)" -Quiet
 }
 
 #endregion
