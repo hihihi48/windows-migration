@@ -12,6 +12,11 @@ tmp-backup/
 /manifest.json
 backup-bundle/
 
+# 테스트베드 산출물 (Windows Sandbox)
+testbed/sandbox.wsb
+testbed/_bundle/
+testbed/_fakeprofile/
+
 # 민감 데이터
 *.key
 *.pem
