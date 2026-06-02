@@ -46,9 +46,11 @@ if (-not (Test-Path -LiteralPath $manifest)) {
     exit 1
 }
 
-# 사전 점검 2: Windows Sandbox 기능 활성 여부
-$feature = Get-WindowsOptionalFeature -Online -FeatureName 'Containers-DisposableClientVM' -ErrorAction SilentlyContinue
-if (-not $feature -or $feature.State -ne 'Enabled') {
+# 사전 점검 2: Windows Sandbox 활성 여부
+# WindowsSandbox.exe 는 기능이 활성화된 경우에만 존재하며, 확인에 관리자 권한이 불필요하다
+# (Get-WindowsOptionalFeature 는 권한 상승을 요구하므로 비관리자 셸에서 오판한다)
+$sandboxExe = Join-Path $env:WINDIR 'System32\WindowsSandbox.exe'
+if (-not (Test-Path -LiteralPath $sandboxExe)) {
     Write-Host '[오류] Windows Sandbox 가 활성화되어 있지 않습니다.' -ForegroundColor Red
     Write-Host '       관리자 PowerShell 에서 아래 명령으로 활성화 후 재부팅하세요:' -ForegroundColor Yellow
     Write-Host '       Enable-WindowsOptionalFeature -FeatureName "Containers-DisposableClientVM" -All -Online' -ForegroundColor Yellow
@@ -61,23 +63,32 @@ $wsbPath = Join-Path $testbed 'sandbox.wsb'
 $logon = '& C:\tool\testbed\bootstrap.ps1; Set-Location C:\tool'
 $logonCmd = "powershell -NoExit -ExecutionPolicy Bypass -Command `"$logon`""
 
+# XML 본문에 들어가는 동적 값은 이스케이프한다.
+# 특히 LogonCommand 의 호출 연산자 '&' 는 raw 상태면 XML EntityName 파싱 오류를 낸다(&amp; 필요).
+$repoXml      = [System.Security.SecurityElement]::Escape($repo)
+$backupXml    = [System.Security.SecurityElement]::Escape($BackupRoot)
+$logonCmdXml  = [System.Security.SecurityElement]::Escape($logonCmd)
+
 $xml = @"
 <Configuration>
-  <Networking>Enable</Networking>
+  <!-- 테스트베드는 로컬 번들 복사·복원만 하므로 네트워크 불필요.
+       Disable 로 두면 Hyper-V 가상 스위치 충돌(물리 NIC 점유 등)로 인한
+       부팅/연결 실패를 회피하고 더 빠르고 안정적으로 뜬다. -->
+  <Networking>Disable</Networking>
   <MappedFolders>
     <MappedFolder>
-      <HostFolder>$repo</HostFolder>
+      <HostFolder>$repoXml</HostFolder>
       <SandboxFolder>C:\tool</SandboxFolder>
       <ReadOnly>true</ReadOnly>
     </MappedFolder>
     <MappedFolder>
-      <HostFolder>$BackupRoot</HostFolder>
+      <HostFolder>$backupXml</HostFolder>
       <SandboxFolder>C:\backup-src</SandboxFolder>
       <ReadOnly>true</ReadOnly>
     </MappedFolder>
   </MappedFolders>
   <LogonCommand>
-    <Command>$logonCmd</Command>
+    <Command>$logonCmdXml</Command>
   </LogonCommand>
 </Configuration>
 "@
